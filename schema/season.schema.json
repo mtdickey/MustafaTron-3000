@@ -1,5 +1,165 @@
 {
   "$defs": {
+    "MedianLine": {
+      "properties": {
+        "actual": {
+          "$ref": "#/$defs/ScenarioRecord"
+        },
+        "actual_rank": {
+          "title": "Actual Rank",
+          "type": "integer"
+        },
+        "combined": {
+          "$ref": "#/$defs/ScenarioRecord"
+        },
+        "combined_rank": {
+          "title": "Combined Rank",
+          "type": "integer"
+        },
+        "manager": {
+          "title": "Manager",
+          "type": "string"
+        },
+        "median": {
+          "$ref": "#/$defs/ScenarioRecord"
+        },
+        "week_result": {
+          "enum": [
+            "W",
+            "L",
+            "T"
+          ],
+          "title": "Week Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "manager",
+        "actual",
+        "median",
+        "combined",
+        "actual_rank",
+        "combined_rank",
+        "week_result"
+      ],
+      "title": "MedianLine",
+      "type": "object"
+    },
+    "MedianTable": {
+      "properties": {
+        "median_score": {
+          "title": "Median Score",
+          "type": "number"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/MedianLine"
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "week": {
+          "title": "Week",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "week",
+        "median_score",
+        "rows"
+      ],
+      "title": "MedianTable",
+      "type": "object"
+    },
+    "ScenarioRecord": {
+      "properties": {
+        "losses": {
+          "default": 0,
+          "title": "Losses",
+          "type": "integer"
+        },
+        "ties": {
+          "default": 0,
+          "title": "Ties",
+          "type": "integer"
+        },
+        "wins": {
+          "default": 0,
+          "title": "Wins",
+          "type": "integer"
+        }
+      },
+      "title": "ScenarioRecord",
+      "type": "object"
+    },
+    "ScheduleGrid": {
+      "properties": {
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/ScheduleRow"
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "schedules": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Schedules",
+          "type": "array"
+        },
+        "week": {
+          "title": "Week",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "week",
+        "schedules",
+        "rows"
+      ],
+      "title": "ScheduleGrid",
+      "type": "object"
+    },
+    "ScheduleRow": {
+      "properties": {
+        "best": {
+          "$ref": "#/$defs/ScenarioRecord"
+        },
+        "manager": {
+          "title": "Manager",
+          "type": "string"
+        },
+        "qualifying": {
+          "title": "Qualifying",
+          "type": "integer"
+        },
+        "records": {
+          "items": {
+            "$ref": "#/$defs/ScenarioRecord"
+          },
+          "title": "Records",
+          "type": "array"
+        },
+        "tied_at_cutoff": {
+          "title": "Tied At Cutoff",
+          "type": "integer"
+        },
+        "worst": {
+          "$ref": "#/$defs/ScenarioRecord"
+        }
+      },
+      "required": [
+        "manager",
+        "records",
+        "best",
+        "worst",
+        "qualifying",
+        "tied_at_cutoff"
+      ],
+      "title": "ScheduleRow",
+      "type": "object"
+    },
     "SeasonSettingsOut": {
       "additionalProperties": false,
       "properties": {
@@ -302,6 +462,16 @@
       "title": "Games",
       "type": "array"
     },
+    "median_standings": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MedianTable"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "periods": {
       "description": "NFL weeks with scores so far, in order",
       "items": {
@@ -321,6 +491,16 @@
       ],
       "description": "First NFL week of the playoffs",
       "title": "Playoff Start Period"
+    },
+    "schedule_grid": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ScheduleGrid"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "schema_version": {
       "const": 1,
@@ -360,6 +540,8 @@
     }
   },
   "required": [
+    "median_standings",
+    "schedule_grid",
     "season",
     "finished",
     "champion",

@@ -51,6 +51,9 @@
           "title": "Manager",
           "type": "string"
         },
+        "median_totals": {
+          "$ref": "#/$defs/MedianTotals"
+        },
         "net_payout": {
           "description": "Career winnings in multiples of the buy-in",
           "title": "Net Payout",
@@ -129,6 +132,7 @@
         }
       },
       "required": [
+        "median_totals",
         "manager",
         "seasons",
         "finished_seasons",
@@ -206,6 +210,43 @@
         "champion_seed"
       ],
       "title": "LedgerOut",
+      "type": "object"
+    },
+    "MedianTotals": {
+      "properties": {
+        "combined": {
+          "$ref": "#/$defs/ScenarioRecord"
+        },
+        "median": {
+          "$ref": "#/$defs/ScenarioRecord"
+        }
+      },
+      "required": [
+        "median",
+        "combined"
+      ],
+      "title": "MedianTotals",
+      "type": "object"
+    },
+    "ScenarioRecord": {
+      "properties": {
+        "losses": {
+          "default": 0,
+          "title": "Losses",
+          "type": "integer"
+        },
+        "ties": {
+          "default": 0,
+          "title": "Ties",
+          "type": "integer"
+        },
+        "wins": {
+          "default": 0,
+          "title": "Wins",
+          "type": "integer"
+        }
+      },
+      "title": "ScenarioRecord",
       "type": "object"
     }
   },

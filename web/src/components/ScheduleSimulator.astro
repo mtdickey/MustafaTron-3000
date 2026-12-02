@@ -1,0 +1,69 @@
+---
+import type { ScheduleGrid } from "../types/contract";
+import { recordText, shade } from "../lib/format";
+import ManagerName from "./ManagerName.astro";
+
+interface Props {
+  grid: ScheduleGrid | null;
+  regularWeeks: number;
+}
+
+const { grid, regularWeeks } = Astro.props;
+---
+
+<section id="schedule-simulator">
+  <h2>Schedule simulator</h2>
+  {grid ? (
+    <>
+      <p>
+        Read across a manager’s row to see their record on each column’s schedule.
+        The outlined record is their own. Each swap keeps the teams’ weekly scores and divisions
+        and recalculates every affected matchup.
+      </p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Records on each manager’s schedule">
+        <table class="sticky-first">
+          <thead><tr>
+            <th scope="col" class="text">Manager</th>
+            {grid.schedules.map((id) => <th scope="col"><ManagerName id={id} short /></th>)}
+          </tr></thead>
+          <tbody>{grid.rows.map((r) => (
+            <tr>
+              <th scope="row"><ManagerName id={r.manager} short link /></th>
+              {r.records.map((cell, i) => (
+                <td class:list={["shade", { own: grid.schedules[i] === r.manager }]}
+                  style={shade((cell.wins + cell.ties / 2) / (cell.wins + cell.ties + cell.losses))}>
+                  {recordText(cell)}
+                  {grid.schedules[i] === r.manager && <span class="visually-hidden"> (own schedule)</span>}
+                </td>
+              ))}
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <h3>{grid.week < regularWeeks ? `Playoff field through Week ${grid.week}` : "Playoff field across schedules"}</h3>
+      <p class="muted small">Each manager tries all {grid.schedules.length} schedules, including their own.
+        Division winners qualify first, then wild cards by record and points scored.
+        Exact ties at the cutoff count separately.</p>
+      <div class="table-scroll">
+        <table class="sticky-first">
+          <thead><tr><th scope="col" class="text">Manager</th><th scope="col">Best</th>
+            <th scope="col">Worst</th><th scope="col">In playoff field</th><th scope="col">Tied at cutoff</th></tr></thead>
+          <tbody>{grid.rows.map((r) => (
+            <tr><th scope="row"><ManagerName id={r.manager} short link /></th>
+              <td>{recordText(r.best)}</td><td>{recordText(r.worst)}</td>
+              <td>{r.qualifying} / {grid.schedules.length}</td><td>{r.tied_at_cutoff}</td></tr>
+          ))}</tbody>
+        </table>
+      </div>
+    </>
+  ) : <p>Available after the first complete regular-season week.</p>}
+</section>
+
+<style>
+  .own {
+    position: relative;
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+    font-weight: 700;
+  }
+</style>

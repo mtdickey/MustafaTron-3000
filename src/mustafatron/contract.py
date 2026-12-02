@@ -18,6 +18,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from mustafatron.stats.scenarios import MedianTable, MedianTotals, ScheduleGrid
+
 SCHEMA_VERSION = 1
 
 TIERS = ("NONE", "WINNERS_BRACKET", "WINNERS_CONSOLATION_LADDER", "LOSERS_CONSOLATION_LADDER")
@@ -145,6 +147,7 @@ class H2HFile(ContractFile):
 
 
 class CareerOut(_Model):
+    median_totals: MedianTotals
     manager: str
     seasons: int
     finished_seasons: int = Field(description="Seasons with a final rank; finishes and payouts count these")
@@ -331,6 +334,8 @@ class SuperlativeOut(_Model):
 
 
 class SeasonFile(ContractFile):
+    median_standings: MedianTable | None
+    schedule_grid: ScheduleGrid | None
     season: int
     finished: bool
     champion: str | None
@@ -359,6 +364,7 @@ class ProfileOut(_Model):
     """What a manager's page needs beyond standings.json, seasons/*.json and h2h.json."""
 
     manager: str
+    median_totals: MedianTotals
     all_play_wins: int = Field(description="Career regular season record against the whole league each week")
     all_play_losses: int
     all_play_ties: int
@@ -778,6 +784,7 @@ class WeekFile(ContractFile):
     standings: list[StandingLineOut] = Field(
         description="Regular season through this week, best record first; seed order in the playoffs"
     )
+    median_standings: MedianTable | None
     all_play: AllPlayGridOut
     coaching: WeekCoachingOut | None = Field(description="null before 2018: ESPN kept no bench data")
     draft: WeekDraftOut | None = Field(description="null before 2018: ESPN kept no weekly player points")

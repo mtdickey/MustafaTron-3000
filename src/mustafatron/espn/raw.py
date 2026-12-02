@@ -59,6 +59,7 @@ class RawTeam(TypedDict, total=False):
     owners: list[str]
     record: RawRecord
     points: float  # season total including playoffs
+    divisionId: int
     playoffSeed: int
     rankFinal: int  # always 0 for this league; see rankCalculatedFinal
     rankCalculatedFinal: int

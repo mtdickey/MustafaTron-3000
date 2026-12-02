@@ -1,5 +1,21 @@
 {
   "$defs": {
+    "MedianTotals": {
+      "properties": {
+        "combined": {
+          "$ref": "#/$defs/ScenarioRecord"
+        },
+        "median": {
+          "$ref": "#/$defs/ScenarioRecord"
+        }
+      },
+      "required": [
+        "median",
+        "combined"
+      ],
+      "title": "MedianTotals",
+      "type": "object"
+    },
     "ProfileOut": {
       "additionalProperties": false,
       "description": "What a manager's page needs beyond standings.json, seasons/*.json and h2h.json.",
@@ -29,6 +45,9 @@
           "title": "Manager",
           "type": "string"
         },
+        "median_totals": {
+          "$ref": "#/$defs/MedianTotals"
+        },
         "worst_weeks": {
           "description": "Lowest single NFL weeks, worst first",
           "items": {
@@ -40,6 +59,7 @@
       },
       "required": [
         "manager",
+        "median_totals",
         "all_play_wins",
         "all_play_losses",
         "all_play_ties",
@@ -47,6 +67,27 @@
         "worst_weeks"
       ],
       "title": "ProfileOut",
+      "type": "object"
+    },
+    "ScenarioRecord": {
+      "properties": {
+        "losses": {
+          "default": 0,
+          "title": "Losses",
+          "type": "integer"
+        },
+        "ties": {
+          "default": 0,
+          "title": "Ties",
+          "type": "integer"
+        },
+        "wins": {
+          "default": 0,
+          "title": "Wins",
+          "type": "integer"
+        }
+      },
+      "title": "ScenarioRecord",
       "type": "object"
     },
     "WeekLineOut": {

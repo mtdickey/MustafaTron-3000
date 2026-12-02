@@ -46,6 +46,11 @@ const tables = [
     </div>
   </div>
 
+  <h2>Try another manager’s schedule</h2>
+  <nav aria-label="Schedule simulator by season">
+    {m.seasons.toReversed().map((year) => <a class="season-link" href={`/seasons/${year}#schedule-simulator`}>{year}</a>)}
+  </nav>
+
   <h2 id="careers">Careers</h2>
   <p class="muted small">
     Regular season, {m.seasons[0]}–{m.seasons.at(-1)}. All-play counts each week as a game against every other team.
@@ -168,6 +173,7 @@ const tables = [
 </Base>
 
 <style>
+  .season-link { display: inline-block; padding: 0.4rem 0.55rem; }
   .summary {
     margin-bottom: 1.5rem;
   }

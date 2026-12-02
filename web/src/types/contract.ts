@@ -771,6 +771,7 @@ export interface ProfileOut {
    */
   best_weeks: WeekLineOut[];
   manager: string;
+  median_totals: MedianTotals;
   /**
    * Lowest single NFL weeks, worst first
    */
@@ -792,6 +793,23 @@ export interface WeekLineOut {
    */
   result: ("W" | "L" | "T") | null;
   season: number;
+}
+/**
+ * This interface was referenced by `ContractFiles`'s JSON-Schema
+ * via the `definition` "MedianTotals".
+ */
+export interface MedianTotals {
+  combined: ScenarioRecord;
+  median: ScenarioRecord;
+}
+/**
+ * This interface was referenced by `ContractFiles`'s JSON-Schema
+ * via the `definition` "ScenarioRecord".
+ */
+export interface ScenarioRecord {
+  losses: number;
+  ties: number;
+  wins: number;
 }
 /**
  * Top 10 of each record, best first.
@@ -930,6 +948,7 @@ export interface SeasonFile {
    * Every game this season, final or not
    */
   games: [number, number, number, string, string, number, number, string | null][];
+  median_standings: MedianTable | null;
   /**
    * NFL weeks with scores so far, in order
    */
@@ -938,6 +957,7 @@ export interface SeasonFile {
    * First NFL week of the playoffs
    */
   playoff_start_period: number | null;
+  schedule_grid: ScheduleGrid | null;
   schema_version: 1;
   season: number;
   settings: SeasonSettingsOut;
@@ -950,6 +970,49 @@ export interface SeasonFile {
    * Same order as teams
    */
   weekly: WeeklyOut[];
+}
+/**
+ * This interface was referenced by `ContractFiles`'s JSON-Schema
+ * via the `definition` "MedianTable".
+ */
+export interface MedianTable {
+  median_score: number;
+  rows: MedianLine[];
+  week: number;
+}
+/**
+ * This interface was referenced by `ContractFiles`'s JSON-Schema
+ * via the `definition` "MedianLine".
+ */
+export interface MedianLine {
+  actual: ScenarioRecord;
+  actual_rank: number;
+  combined: ScenarioRecord;
+  combined_rank: number;
+  manager: string;
+  median: ScenarioRecord;
+  week_result: "W" | "L" | "T";
+}
+/**
+ * This interface was referenced by `ContractFiles`'s JSON-Schema
+ * via the `definition` "ScheduleGrid".
+ */
+export interface ScheduleGrid {
+  rows: ScheduleRow[];
+  schedules: string[];
+  week: number;
+}
+/**
+ * This interface was referenced by `ContractFiles`'s JSON-Schema
+ * via the `definition` "ScheduleRow".
+ */
+export interface ScheduleRow {
+  best: ScenarioRecord;
+  manager: string;
+  qualifying: number;
+  records: ScenarioRecord[];
+  tied_at_cutoff: number;
+  worst: ScenarioRecord;
 }
 /**
  * This interface was referenced by `ContractFiles`'s JSON-Schema
@@ -1082,6 +1145,7 @@ export interface CareerOut {
   last_places: number;
   losses: number;
   manager: string;
+  median_totals: MedianTotals;
   /**
    * Career winnings in multiples of the buy-in
    */
@@ -1304,6 +1368,7 @@ export interface WeekFile {
    */
   headlines: string[];
   label: string;
+  median_standings: MedianTable | null;
   /**
    * The NFL weeks this matchup week covers
    */

@@ -32,6 +32,15 @@ from mustafatron.stats.lineup import TeamWeek
 from mustafatron.stats.narrative import Recap, headlines, recap
 from mustafatron.stats.profiles import best_and_worst_weeks, career_all_play
 from mustafatron.stats.records import records_book
+from mustafatron.stats.scenarios import (
+    MedianTable,
+    MedianTotals,
+    ScenarioRecord,
+    career_medians,
+    completed_weeks,
+    median_tables,
+    schedule_grid,
+)
 from mustafatron.stats.seasons import all_play, superlatives, week_scores
 from mustafatron.stats.standings import all_time_standings, championship_ledger
 from mustafatron.stats.trades import Trade, trade_book
@@ -173,9 +182,15 @@ def build(
         most_competitive=[(p.a, p.b) for p in rivalries(pairs, rules.rivalry)],
     )
 
+    scored = {year: completed_weeks(s) for year, s in league.seasons.items()}
+    snapshots = {year: median_tables(weeks) for year, weeks in scored.items()}
+    latest = {year: tables[max(tables)] for year, tables in snapshots.items() if tables}
+    careers = career_medians(latest.values())
+    empty = MedianTotals(ScenarioRecord(), ScenarioRecord())
     out["standings.json"] = c.StandingsFile(
         standings=[
             c.CareerOut(
+                median_totals=careers.get(s.manager_id, empty),
                 manager=s.manager_id,
                 seasons=s.seasons,
                 finished_seasons=s.finished_seasons,
@@ -385,11 +400,13 @@ def build(
     )
 
     out["profiles.json"] = c.ProfilesFile(
-        profiles=[_profile(league, m.id) for m in league.managers_with_games()]
+        profiles=[_profile(league, m.id, careers.get(m.id, empty)) for m in league.managers_with_games()]
     )
 
     for s in league.seasons.values():
         out[f"seasons/{s.season}.json"] = c.SeasonFile(
+            median_standings=latest.get(s.season),
+            schedule_grid=schedule_grid(s, scored[s.season]),
             season=s.season,
             finished=s.finished,
             champion=s.champion_id if s.finished else None,
@@ -430,7 +447,7 @@ def build(
         current=_week_ref(in_progress[-1]) if in_progress else None,
     )
     for w in reports:
-        out[f"weeks/{w.season}/{w.week}.json"] = week_file(league, w, rules)
+        out[f"weeks/{w.season}/{w.week}.json"] = week_file(league, w, rules, snapshots[w.season])
     return out
 
 
@@ -438,9 +455,15 @@ def _week_ref(w: ReportWeek) -> c.WeekRefOut:
     return c.WeekRefOut(season=w.season, week=w.week, label=w.label, playoff=w.playoff)
 
 
-def week_file(league: League, w: ReportWeek, rules: LeagueRules) -> c.WeekFile:
+def week_file(
+    league: League, w: ReportWeek, rules: LeagueRules, snapshots: dict[int, MedianTable] | None = None
+) -> c.WeekFile:
     s = league.seasons[w.season]
+    if snapshots is None:
+        snapshots = median_tables(completed_weeks(s))
+    through = max((week for week in snapshots if week <= w.week), default=None)
     return c.WeekFile(
+        median_standings=snapshots[through] if through is not None else None,
         season=w.season,
         week=w.week,
         label=w.label,
@@ -720,7 +743,7 @@ def _season_luck(x) -> c.SeasonLuckOut:
     return c.SeasonLuckOut(**_luck(x), season=x.season, finished=x.finished, final_rank=x.final_rank)
 
 
-def _profile(league: League, manager_id: str) -> c.ProfileOut:
+def _profile(league: League, manager_id: str, totals: MedianTotals) -> c.ProfileOut:
     best, worst = best_and_worst_weeks(league, manager_id)
     ap = career_all_play(league, manager_id)
 
@@ -730,6 +753,7 @@ def _profile(league: League, manager_id: str) -> c.ProfileOut:
         )
 
     return c.ProfileOut(
+        median_totals=totals,
         manager=manager_id,
         all_play_wins=ap.wins,
         all_play_losses=ap.losses,
