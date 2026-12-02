@@ -5,7 +5,7 @@ import PlotFigure from "../../components/PlotFigure.astro";
 import SortableTables from "../../components/SortableTables.astro";
 import Base from "../../layouts/Base.astro";
 import { managers, meta, profiles, rivalryHref, season, series, standings, type Manager } from "../../lib/data";
-import { ordinal, pct, points, record, shade, signed } from "../../lib/format";
+import { ordinal, pct, points, record, recordText, shade, signed } from "../../lib/format";
 
 export function getStaticPaths() {
   return managers().map((m) => ({ params: { id: m.id }, props: { m } }));
@@ -101,6 +101,11 @@ const teamCount = Math.max(...rows.map((r) => r.teamCount));
       <span class="label">Return on the buy-in</span>
       <span class="value">{career.finished_seasons ? `${signed(career.roi * 100, 0)}%` : "–"}</span>
       <span class="muted small">{career.finished_seasons ? `${signed(career.net_payout)} buy-ins net` : "No finished season yet"}</span>
+    </div>
+    <div class="card stat">
+      <span class="label">Career vs median</span>
+      <span class="value">{recordText(profile.median_totals.median)}</span>
+      <span class="muted small">{recordText(profile.median_totals.combined)} combined with head-to-head</span>
     </div>
     <div class="card stat">
       <span class="label">Vs the field</span>

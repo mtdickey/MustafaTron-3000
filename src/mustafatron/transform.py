@@ -73,6 +73,7 @@ def team_seasons(raw: RawSeason, season: int, managers: Managers) -> list[TeamSe
                 points_for=round(float(overall.get("pointsFor", 0.0)), 2),
                 points_against=round(float(overall.get("pointsAgainst", 0.0)), 2),
                 playoff_seed=t.get("playoffSeed", 0),
+                division_id=t.get("divisionId", 0),
                 final_rank=rank if finished else None,
                 acquisitions=counter.get("acquisitions", 0),
                 trades=counter.get("trades", 0),

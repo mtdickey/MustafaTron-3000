@@ -347,6 +347,77 @@
       "title": "FormOut",
       "type": "object"
     },
+    "MedianLine": {
+      "properties": {
+        "actual": {
+          "$ref": "#/$defs/ScenarioRecord"
+        },
+        "actual_rank": {
+          "title": "Actual Rank",
+          "type": "integer"
+        },
+        "combined": {
+          "$ref": "#/$defs/ScenarioRecord"
+        },
+        "combined_rank": {
+          "title": "Combined Rank",
+          "type": "integer"
+        },
+        "manager": {
+          "title": "Manager",
+          "type": "string"
+        },
+        "median": {
+          "$ref": "#/$defs/ScenarioRecord"
+        },
+        "week_result": {
+          "enum": [
+            "W",
+            "L",
+            "T"
+          ],
+          "title": "Week Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "manager",
+        "actual",
+        "median",
+        "combined",
+        "actual_rank",
+        "combined_rank",
+        "week_result"
+      ],
+      "title": "MedianLine",
+      "type": "object"
+    },
+    "MedianTable": {
+      "properties": {
+        "median_score": {
+          "title": "Median Score",
+          "type": "number"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/MedianLine"
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "week": {
+          "title": "Week",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "week",
+        "median_score",
+        "rows"
+      ],
+      "title": "MedianTable",
+      "type": "object"
+    },
     "MeetingOut": {
       "additionalProperties": false,
       "properties": {
@@ -674,6 +745,27 @@
       "title": "RecapOut",
       "type": "object"
     },
+    "ScenarioRecord": {
+      "properties": {
+        "losses": {
+          "default": 0,
+          "title": "Losses",
+          "type": "integer"
+        },
+        "ties": {
+          "default": 0,
+          "title": "Ties",
+          "type": "integer"
+        },
+        "wins": {
+          "default": 0,
+          "title": "Wins",
+          "type": "integer"
+        }
+      },
+      "title": "ScenarioRecord",
+      "type": "object"
+    },
     "StandingLineOut": {
       "additionalProperties": false,
       "properties": {
@@ -977,6 +1069,16 @@
       "title": "Label",
       "type": "string"
     },
+    "median_standings": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MedianTable"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "periods": {
       "description": "The NFL weeks this matchup week covers",
       "items": {
@@ -1061,6 +1163,7 @@
     "recaps",
     "headlines",
     "standings",
+    "median_standings",
     "all_play",
     "coaching",
     "draft",

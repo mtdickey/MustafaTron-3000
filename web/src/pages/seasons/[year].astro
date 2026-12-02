@@ -1,5 +1,7 @@
 ---
 import ManagerName from "../../components/ManagerName.astro";
+import MedianStandings from "../../components/MedianStandings.astro";
+import ScheduleSimulator from "../../components/ScheduleSimulator.astro";
 import Base from "../../layouts/Base.astro";
 import { decodeGame, games as allGames, meta, season, weekHref, weeksFile } from "../../lib/data";
 import { ordinal, pct, points, record, shade, signed } from "../../lib/format";
@@ -186,6 +188,8 @@ const SUPERLATIVES: Record<string, { label: string; fmt: (v: number) => string }
     </table>
   </div>
 
+  <MedianStandings table={s.median_standings} />
+
   {
     bracket.length > 0 && (
       <section>
@@ -250,6 +254,8 @@ const SUPERLATIVES: Record<string, { label: string; fmt: (v: number) => string }
       </section>
     )
   }
+
+  <ScheduleSimulator grid={s.schedule_grid} regularWeeks={s.settings.regular_season_weeks} />
 
   <h2 id="weeks">Week by week</h2>
   <p class="muted small">

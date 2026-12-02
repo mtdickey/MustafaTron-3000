@@ -19,6 +19,10 @@ export function record(wins: number, losses: number, ties = 0): string {
   return ties ? `${wins}–${losses}–${ties}` : `${wins}–${losses}`;
 }
 
+export function recordText(r: { wins: number; losses: number; ties: number }): string {
+  return record(r.wins, r.losses, r.ties);
+}
+
 export function ordinal(n: number): string {
   const teen = n % 100 >= 11 && n % 100 <= 13;
   return `${n}${(!teen && ["th", "st", "nd", "rd"][n % 10]) || "th"}`;

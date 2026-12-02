@@ -4,6 +4,7 @@
 import type { WeekFile } from "../../types/contract";
 import ManagerName from "../ManagerName.astro";
 import Prose from "../Prose.astro";
+import MedianStandings from "../MedianStandings.astro";
 import AllPlayPanel from "./AllPlayPanel.astro";
 import CoachingPanel from "./CoachingPanel.astro";
 import DraftPanel from "./DraftPanel.astro";
@@ -146,6 +147,7 @@ const nflWeeks = w.periods.length > 1 ? `NFL weeks ${w.periods.join("–")}` : `
     </p>
   </section>
   <PreviewPanel w={w} />
+  <MedianStandings table={w.median_standings} reportWeek={w.week} />
   <AllPlayPanel grid={w.all_play} label={through} />
   <CoachingPanel coaching={w.coaching} label={sofar} season={w.season} />
   <DraftPanel draft={w.draft} label={sofar} season={w.season} />

@@ -61,6 +61,7 @@ class TeamSeason:
     acquisitions: int
     trades: int
     co_manager_ids: tuple[str, ...] = ()
+    division_id: int = 0
 
     @property
     def games(self) -> int:

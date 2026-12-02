@@ -3,7 +3,7 @@ import ManagerName from "../components/ManagerName.astro";
 import SortableTables from "../components/SortableTables.astro";
 import Base from "../layouts/Base.astro";
 import { currentManagers, meta, standings } from "../lib/data";
-import { ordinal, pct, points, record, shade, signed } from "../lib/format";
+import { ordinal, pct, points, record, recordText, shade, signed } from "../lib/format";
 
 const m = meta();
 const { standings: lines, ledger } = standings();
@@ -29,12 +29,14 @@ const inProgress = !m.current_season_finished;
   <h2 id="records">Regular season</h2>
   <div class="table-scroll">
     <table class="sticky-first" data-sortable>
-      <caption>Sorted by win percentage. Tap a column to re-sort.</caption>
+      <caption>Sorted by head-to-head win percentage. Combined adds one result against the league median each completed week.</caption>
       <thead>
         <tr>
           <th scope="col" class="text">Manager</th>
           <th scope="col">Yrs</th>
           <th scope="col">Record</th>
+          <th scope="col">Vs median</th>
+          <th scope="col" title="Head-to-head plus weekly median outcomes">Combined</th>
           <th scope="col">Pct</th>
           <th scope="col">PF</th>
           <th scope="col">PA</th>
@@ -50,6 +52,8 @@ const inProgress = !m.current_season_finished;
               </th>
               <td>{s.seasons}</td>
               <td data-sort={s.wins + s.ties / 2}>{record(s.wins, s.losses, s.ties)}</td>
+              <td data-sort={s.median_totals.median.wins + s.median_totals.median.ties / 2}>{recordText(s.median_totals.median)}</td>
+              <td data-sort={s.median_totals.combined.wins + s.median_totals.combined.ties / 2}>{recordText(s.median_totals.combined)}</td>
               <td class="shade" style={shade(s.win_pct)} data-sort={s.win_pct}>
                 {pct(s.win_pct)}
               </td>

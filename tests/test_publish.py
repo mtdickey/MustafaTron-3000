@@ -87,3 +87,14 @@ def test_weekly_reports(published):
     assert (w["label"], w["playoff"], w["periods"]) == ("Week 12", False, [12])
     assert len(w["games"]) == 5 and all(g[1] == 12 for g in w["games"])
     assert [x["manager"] for x in w["standings"]][:2] == ["joyce", "grudee"]
+
+
+def test_published_median_views_agree(published):
+    _, files = published
+    season = files["seasons/2025.json"]
+    assert season.median_standings == files["weeks/2025/15.json"].median_standings
+    week = files["weeks/2025/1.json"].median_standings
+    assert week.week == 1
+    assert all(r.combined.wins + r.combined.losses + r.combined.ties == 2 for r in week.rows)
+    careers = {r.manager: r.median_totals for r in files["standings.json"].standings}
+    assert careers == {r.manager: r.median_totals for r in files["profiles.json"].profiles}

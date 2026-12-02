@@ -1,0 +1,51 @@
+---
+import type { MedianTable } from "../types/contract";
+import { recordText } from "../lib/format";
+import ManagerName from "./ManagerName.astro";
+
+interface Props {
+  table: MedianTable | null;
+  reportWeek?: number;
+}
+
+const { table, reportWeek } = Astro.props;
+const weekly = reportWeek !== undefined;
+const showResult = table?.week === reportWeek && weekly;
+---
+
+<section id="median-standings">
+  <h2>Standings with a median game</h2>
+  {table ? (
+    <>
+      <p class="muted small">
+        Each regular-season week adds a win for scoring above the league median, a loss below it, or a tie for matching it.
+        {showResult
+          ? ` Week ${table.week} median: ${table.median_score.toLocaleString("en-US", { maximumFractionDigits: 3 })} points.`
+          : ` Through Week ${table.week}.`}
+        {!weekly && " Both ranks use win percentage, then points scored."}
+      </p>
+      <div class="table-scroll">
+        <table class="sticky-first">
+          <thead><tr>
+            <th scope="col" class="text">Manager</th>
+            {!weekly && <th scope="col">Actual rank</th>}
+            {showResult && <th scope="col">Week {table.week} vs median</th>}
+            <th scope="col">Head-to-head</th>
+            <th scope="col">Vs median</th>
+            <th scope="col">Combined</th>
+            <th scope="col">Combined rank</th>
+          </tr></thead>
+          <tbody>{table.rows.map((r) => (
+            <tr>
+              <th scope="row"><ManagerName id={r.manager} short link /></th>
+              {!weekly && <td>{r.actual_rank}</td>}
+              {showResult && <td>{r.week_result}</td>}
+              <td>{recordText(r.actual)}</td><td>{recordText(r.median)}</td>
+              <td><strong>{recordText(r.combined)}</strong></td><td>{r.combined_rank}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+    </>
+  ) : <p>Available after the first complete regular-season week.</p>}
+</section>
